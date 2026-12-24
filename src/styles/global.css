@@ -1,0 +1,64 @@
+@font-face { font-family: Archivo; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); }
+
+/* Colour comes from a solar module: cell indigo, silver busbars, one sunlight accent. */
+:root {
+  --ground: #10173a; --raised: #18214d; --sunk: #0c1230; --line: #35407a; --line-strong: #7180c4;
+  --text: #edf0fb; --muted: #b3bce0; --link: #ffcf6b; --sun: #ffc857; --on-sun: #1a1a33;
+  --cell-off: #161f49; --cell-off-line: #28336a;
+  --l1: #2f449b; --l2: #4766c9; --l3: #7f97e6; --l4: #e3ad4d; --l5: #ffc857; --busbar: #dfe5fb;
+  --glass: rgb(24 33 77 / .78); --focus: #ffe3a3;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --ground: #eef2fa; --raised: #ffffff; --sunk: #e2e8f5; --line: #c2cce4; --line-strong: #6573a8;
+  --text: #141b42; --muted: #475180; --link: #2b3f9b; --sun: #ffc247; --on-sun: #1a1a33;
+  --cell-off: #e4eaf6; --cell-off-line: #d2dbed;
+  --l1: #2f449b; --l2: #4766c9; --l3: #8ba1ea; --l4: #efb552; --l5: #ffc247; --busbar: #ffffff;
+  --glass: rgb(255 255 255 / .82); --focus: #2b3f9b;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--text); font-family: Archivo, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.62; overflow-wrap: break-word; }
+h1, h2, h3 { margin: 0; font-stretch: 116%; font-weight: 640; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 1.35rem + 2.9vw, 3.6rem); }
+h2 { font-size: clamp(1.6rem, 1.25rem + 1.35vw, 2.35rem); }
+h3 { font-size: 1.2rem; line-height: 1.28; letter-spacing: 0; font-stretch: 108%; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol, dl, dd { margin: 0; padding: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+[hidden] { display: none !important; }
+::selection { background: var(--sun); color: var(--on-sun); }
+
+.wrap { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
+.section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); }
+.prose > * + * { margin-top: 1.1rem; }
+.prose { max-width: 42rem; }
+.muted { color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 1rem; top: -5rem; z-index: 30; background: var(--sun); color: var(--on-sun); padding: .7rem 1rem; }
+.skip:focus { top: 1rem; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .55rem 1.25rem; border: 1px solid var(--line-strong); border-radius: 4px; background: transparent; color: var(--text); font-weight: 560; text-decoration: none; cursor: pointer; }
+.button:hover { background: var(--raised); border-color: var(--text); }
+.button.primary { background: var(--sun); border-color: var(--sun); color: var(--on-sun); }
+.button.primary:hover { background: #ffd880; border-color: #ffd880; }
+
+.field { flex: 1; min-width: 0; width: 100%; min-height: 2.9rem; padding: .5rem .9rem; background: var(--sunk); border: 1px solid var(--line-strong); border-radius: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { min-height: 2.5rem; padding: .35rem .9rem; border: 1px solid var(--line-strong); border-radius: 4px; background: transparent; cursor: pointer; text-align: left; }
+.chip:hover { background: var(--raised); }
+.chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--sun); border-color: var(--sun); color: var(--on-sun); font-weight: 580; }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print { .site-header, .site-footer, .no-print { display: none; } body { background: #fff; color: #000; } }

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { skillGroups } from '../data/skills';
+import { projects, bySlug } from '../data/projects';
+const used = projects.filter((p) => skillGroups.some((g) => g.skills.some((s) => s.projects.includes(p.slug))));
+---
+<Base title="Skills" description="Programming, AI automation, backend, testing and DevOps skills, each linked to the project that shows it.">
+  <div class="wrap top">
+    <h1>Skills, with the work that shows them</h1>
+    <p class="lead">No percentages. Each skill says how I have used it and links to where.</p>
+    <div class="filter" data-filter hidden>
+      <p id="fl">Show the skills behind one project</p>
+      <div class="chips" role="group" aria-labelledby="fl">{used.map((p) => <button class="chip" type="button" aria-pressed="false" data-project={p.slug}>{p.title}</button>)}</div>
+      <p class="muted" role="status" data-count></p>
+    </div>
+  </div>
+  <div class="wrap groups">
+    {skillGroups.map((g) => (
+      <section id={g.id} aria-labelledby={`${g.id}-h`} data-group>
+        <h2 id={`${g.id}-h`}>{g.name}</h2>
+        <ul role="list">
+          {g.skills.map((s) => (
+            <li data-skill={s.projects.join(' ')}>
+              <h3>{s.name}</h3>
+              <div><p>{s.note}</p>{s.projects.length > 0 && <p class="where">{s.projects.map((slug) => <a href={`/work/${slug}/`}>{bySlug(slug)!.title}</a>)}</p>}</div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-filter]');
+  if (box) {
+    const chips = [...box.querySelectorAll<HTMLButtonElement>('[data-project]')], skills = [...document.querySelectorAll<HTMLElement>('[data-skill]')];
+    box.hidden = false;
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const on = c.getAttribute('aria-pressed') !== 'true';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c && on)));
+      let n = 0;
+      skills.forEach((s) => { const hit = !on || s.dataset.skill!.split(' ').includes(c.dataset.project!); s.hidden = !hit; if (hit) n++; });
+      document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !g.querySelector('[data-skill]:not([hidden])')));
+      box.querySelector('[data-count]')!.textContent = on ? `${n} skills used in ${c.textContent}` : '';
+    }));
+  }
+</script>
+<style>
+  .top { padding-block: clamp(2.5rem, 5vw, 4.5rem) 1rem; } .lead { margin-top: 1rem; font-size: 1.25rem; }
+  .filter { margin-top: 2rem; } .filter > p:first-child { font-weight: 560; margin-bottom: .6rem; } .filter [role=status] { min-height: 1.7rem; margin-top: .7rem; }
+  .groups { padding-bottom: 5rem; } section { display: grid; grid-template-columns: 15rem 1fr; gap: 1rem 3rem; padding: 2.25rem 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.45rem; } li { display: grid; grid-template-columns: 15rem 1fr; gap: .2rem 2rem; padding: .75rem 0; } li:first-child { padding-top: .2rem; } h3 { font-size: 1.0625rem; font-stretch: 100%; line-height: 1.6; }
+  .where { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; font-size: .9688rem; }
+  @media (max-width: 60rem) { section { grid-template-columns: 1fr; } } @media (max-width: 40rem) { li { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Blocks from '../../components/Blocks.astro';
+import { projects } from '../../data/projects';
+import type { Project } from '../../data/types';
+export const getStaticPaths = () => projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, next: projects[(i + 1) % projects.length]! } }));
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+const long = p.sections.length > 5;
+---
+<Base title={p.title} description={p.summary}>
+  <article>
+    <header class="wrap top">
+      <p class="back"><a href="/work/">All work</a></p>
+      <h1>{p.title}</h1>
+      <p class="sub">{p.subtitle}</p>
+      <p class="lead">{p.summary}</p>
+      <dl class="meta">
+        <div><dt>My role</dt><dd>{p.role}</dd></div>
+        <div><dt>Team</dt><dd>{p.team}</dd></div>
+        {p.period && <div><dt>When</dt><dd>{p.period}</dd></div>}
+        <div><dt>Where</dt><dd>{p.setting}</dd></div>
+        <div class="wide"><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
+      </dl>
+      {p.facts && <ul role="list" class="facts">{p.facts.map((f) => <li><strong>{f.value}</strong> {f.label}</li>)}</ul>}
+      {p.internal && <p class="private">This is a private Enphase tool. Descriptions and diagrams are simplified, and there is no public code or demo.</p>}
+    </header>
+    <div class:list={['wrap', 'body', { long }]}>
+      {long && <nav aria-label="On this page"><h2>On this page</h2><ul role="list">{p.sections.map((s) => <li><a href={`#${s.id}`}>{s.heading}</a></li>)}</ul></nav>}
+      <div class="sections">
+        {p.sections.map((s) => <section id={s.id} aria-labelledby={`${s.id}-h`}><h2 id={`${s.id}-h`}>{s.heading}</h2><Blocks blocks={s.blocks} /></section>)}
+      </div>
+    </div>
+  </article>
+  <div class="next"><div class="wrap"><p>Next project</p><a href={`/work/${next.slug}/`}>{next.title}</a><p class="muted">{next.subtitle}</p></div></div>
+</Base>
+<style>
+  .top { padding-block: 2rem 2.5rem; }
+  .back { margin-bottom: 1.5rem; }
+  .sub { margin-top: .5rem; font-size: 1.35rem; font-stretch: 108%; color: var(--muted); }
+  .lead { margin-top: 1.4rem; font-size: 1.25rem; line-height: 1.5; max-width: 44rem; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin-top: 2rem; padding: 1.4rem 0; border-block: 1px solid var(--line); }
+  .meta dt { color: var(--muted); font-size: .9375rem; } .meta dd { font-weight: 560; } .meta .wide { grid-column: 1 / -1; }
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin-top: 1.75rem; }
+  .facts li { display: flex; align-items: baseline; gap: .6rem; } .facts strong { font-size: 1.9rem; font-stretch: 116%; font-weight: 640; line-height: 1; }
+  .private { margin-top: 1.75rem; padding-left: 1rem; border-left: 4px solid var(--line-strong); color: var(--muted); max-width: 44rem; }
+  .body { padding-block: 1rem 5rem; }
+  .long { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 4rem; }
+  nav { position: sticky; top: 6rem; align-self: start; } nav h2 { font-size: 1rem; margin-bottom: .6rem; }
+  nav a { display: block; padding: .32rem 0; color: var(--muted); text-decoration: none; line-height: 1.35; } nav a:hover { color: var(--text); text-decoration: underline; }
+  section + section { margin-top: 3.5rem; } section > h2 { font-size: 1.75rem; margin-bottom: 1.2rem; }
+  .next { background: var(--raised); border-top: 1px solid var(--line); padding-block: 2.5rem; }
+  .next a { font-size: 1.75rem; font-stretch: 116%; font-weight: 640; }
+  @media (max-width: 60rem) { .long { grid-template-columns: minmax(0, 1fr); gap: 2rem; } nav { position: static; padding: 1rem 1.25rem; background: var(--raised); } nav ul { columns: 2; } }
+  @media (max-width: 30rem) { nav ul { columns: 1; } }
+</style>

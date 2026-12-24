@@ -1,0 +1,163 @@
+---
+import Base from '../layouts/Base.astro';
+import CareerArray from '../components/CareerArray.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { profile, awards } from '../data/profile';
+import { projects, bySlug } from '../data/projects';
+import { lenses } from '../data/lenses';
+import { suggestions } from '../lib/assistant/knowledge';
+const t3x = bySlug('ensmart-t3x')!, hub = bySlug('ensmart-hub')!;
+---
+<Base>
+  <CareerArray>
+    <h1>{profile.headline}</h1>
+    <p class="intro">{profile.intro}</p>
+    <div class="actions">
+      <a class="button primary" href="/work/">See the work</a>
+      <a class="button" href={profile.cv} download>Download CV</a>
+    </div>
+  </CareerArray>
+
+  <section class="section wrap" aria-labelledby="hiring">
+    <h2 id="hiring">What are you hiring for?</h2>
+    <div class="chips tabs" role="tablist" aria-label="Role type" data-tabs hidden>
+      {lenses.map((l, i) => <button class="chip" role="tab" type="button" id={`tab-${l.id}`} aria-controls={`panel-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{l.label}</button>)}
+    </div>
+    {lenses.map((l) => (
+      <div class="lens" id={`panel-${l.id}`} role="tabpanel" aria-labelledby={`tab-${l.id}`}>
+        <p class="lead">{l.lead}</p>
+        <ul role="list">
+          {l.evidence.map((e) => <li><h3><a href={e.href}>{e.claim}</a></h3><p>{e.detail}</p><p class="muted">{e.source}</p></li>)}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="flag" aria-labelledby="t3x">
+    <div class="wrap section flag-grid">
+      <div>
+        <h2 id="t3x">{t3x.title}</h2>
+        <p class="lead">{t3x.summary}</p>
+        <p>I develop it with one colleague, Maaz. We are the whole team. It uses AI to help engineers find and prepare the right action, and leaves the decision to a person.</p>
+        <p class="go"><a class="button primary" href="/work/ensmart-t3x/">Read the T3X case study</a></p>
+      </div>
+      <figure class="ladder" aria-label="How much freedom each kind of action gets in EnSmart T3X">
+        <ol role="list">
+          <li><strong>Look something up</strong><span>Can run on its own</span></li>
+          <li><strong>Routine task</strong><span>One click from an engineer</span></li>
+          <li><strong>Change a device</strong><span>Explicit confirmation, every time</span></li>
+          <li><strong>Riskiest operations</strong><span>A person only, never the assistant</span></li>
+        </ol>
+        <figcaption>The riskier the action, the more a person is involved.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section wrap hub" aria-labelledby="hub">
+    <div>
+      <h2 id="hub">{hub.title}</h2>
+      <p class="lead">{hub.summary}</p>
+      <p>I am one contributor on a cross-functional team, and the case study covers only my part.</p>
+      <p class="go"><a class="button" href="/work/ensmart-hub/">Read the Hub case study</a></p>
+    </div>
+    <dl>
+      {hub.facts!.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="section wrap tools" aria-labelledby="tools">
+    <h2 id="tools">Tools that began as someone’s daily chore</h2>
+    {projects.filter((p) => p.tier === 'tool').map((p) => <ProjectRow project={p} />)}
+    <p class="go"><a href="/work/">All work, including earlier projects</a></p>
+  </section>
+
+  <section class="wrap section two">
+    <div>
+      <h2>Recognition</h2>
+      <ul role="list" class="awards">
+        {awards.slice(0, 4).map((a) => <li><strong>{a.title}</strong><span>{a.detail}</span><time>{a.date}</time></li>)}
+      </ul>
+      <p class="go"><a href="/journey/#awards">All awards and certifications</a></p>
+    </div>
+    <div>
+      <h2>Ask the portfolio</h2>
+      <p class="muted">Short answers from this site’s content, with links to the evidence.</p>
+      <ul role="list" class="asks">
+        {[suggestions[6], suggestions[2], suggestions[4]].map((q) => <li><a href={`/ask/?q=${encodeURIComponent(q!)}`}>{q}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap section">
+      <h2 id="contact-h">Hiring for automation, software or test?</h2>
+      <p class="lead">I’m based in {profile.location}. Email is the quickest way to reach me.</p>
+      <div class="actions">
+        <a class="button primary" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a class="button" href={profile.linkedin} rel="me noopener">LinkedIn</a>
+        <a class="button" href={profile.github} rel="me noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  const list = document.querySelector<HTMLElement>('[data-tabs]');
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    list.hidden = false;
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault(); select(tabs[(next + tabs.length) % tabs.length]!, true);
+      });
+    });
+    const wanted = tabs.find((t) => t.id === `tab-${new URLSearchParams(location.search).get('for')}`);
+    select(wanted ?? tabs[0]!);
+  }
+</script>
+<style>
+  h1 { font-size: clamp(2.1rem, 1rem + 2.7vw, 3.3rem); max-width: 60rem; text-wrap: wrap; }
+  .intro { max-width: 40rem; margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.55; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .lead { font-size: 1.25rem; line-height: 1.5; max-width: 40rem; }
+  .go { margin-top: 1.75rem; }
+  .tabs { margin-top: 1.5rem; }
+  .lens { margin-top: 1.75rem; }
+  .lens ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; margin-top: 1.5rem; }
+  .lens li { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  .lens li p { margin-top: .4rem; }
+  .flag { background: var(--raised); border-block: 1px solid var(--line); }
+  .flag-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.5rem 5rem; align-items: center; }
+  .flag .lead, .hub .lead { margin: 1rem 0; }
+  .ladder { margin: 0; }
+  .ladder li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding: 1rem 1.25rem; color: #fff; background: var(--l1); }
+  .ladder li + li { margin-top: 5px; }
+  .ladder li:nth-child(2) { background: #3f5bb8; margin-left: 6%; }
+  .ladder li:nth-child(3) { background: var(--l4); color: var(--on-sun); margin-left: 12%; }
+  .ladder li:nth-child(4) { background: var(--l5); color: var(--on-sun); margin-left: 18%; }
+  figcaption { margin-top: .9rem; color: var(--muted); font-size: .9375rem; }
+  .hub { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.5rem 5rem; align-items: center; }
+  .hub dl div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; padding: .9rem 0; border-top: 1px solid var(--line); }
+  .hub dt { order: 2; } .hub dd { font-size: 2.2rem; font-stretch: 116%; font-weight: 640; line-height: 1; }
+  .tools { padding-top: 0; } .tools h2 { margin-bottom: 1.75rem; }
+  .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem 5rem; border-top: 1px solid var(--line); }
+  .awards { margin-top: 1.25rem; }
+  .awards li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+  .awards span { color: var(--muted); grid-row: 2; } .awards time { color: var(--muted); }
+  .two h2 + .muted { margin-top: .75rem; }
+  .asks { margin-top: 1.25rem; } .asks a { display: block; padding: .8rem 0; border-top: 1px solid var(--line); }
+  .contact { background: var(--sunk); } .contact .lead { margin-top: .9rem; }
+  .contact .button { max-width: 100%; overflow-wrap: anywhere; }
+  @media (max-width: 47rem) { h1 { text-wrap: balance; } }
+  @media (max-width: 60rem) { .flag-grid, .hub, .two, .lens ul { grid-template-columns: 1fr; } }
+</style>

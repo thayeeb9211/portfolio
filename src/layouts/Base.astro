@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = profile.intro, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name} | AI automation, software and test engineering`;
+const url = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const image = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
+const nav = [ ['Work', '/work/'], ['Journey', '/journey/'], ['Skills', '/skills/'], ['Ask', '/ask/'] ] as const;
+const here = Astro.url.pathname;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: profile.name, jobTitle: profile.currentTitle,
+  worksFor: { '@type': 'Organization', name: profile.employer }, alumniOf: profile.education.school,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+  url: Astro.site?.href, sameAs: [profile.linkedin, profile.github],
+  knowsAbout: ['AI automation', 'Python', 'FastAPI', 'Test automation', 'Playwright', 'pytest', 'Model Context Protocol'],
+};
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : url && <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {url && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={profile.headline} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#10173a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <script is:inline src="/theme.js"></script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="name" href="/">Thayeeb Shariff</a>
+        <nav aria-label="Main">
+          <ul role="list">
+            {nav.map(([label, href]) => <li><a href={href} aria-current={here === href ? 'page' : here.startsWith(href) ? 'true' : undefined}>{label}</a></li>)}
+          </ul>
+        </nav>
+        <div class="tools">
+          <button class="theme" type="button" aria-pressed="false" data-theme-toggle>
+            <span class="sr">Light mode</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <a class="cv" href={profile.cv} download>Download CV</a>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <p>{profile.name}, {profile.location}</p>
+        <ul role="list">
+          <li><a href={`mailto:${profile.email}`}>Email</a></li>
+          <li><a href={profile.linkedin} rel="me noopener">LinkedIn</a></li>
+          <li><a href={profile.github} rel="me noopener">GitHub</a></li>
+        </ul>
+        <p class="note">Internal Enphase tools are described at a high level, without code, customer data or system details. This is a personal site and does not speak for Enphase Energy.</p>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const sync = () => button?.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+      sync();
+      button?.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch { /* the choice just won't be remembered */ }
+        sync();
+      });
+    </script>
+  </body>
+</html>
+<style>
+  .site-header { position: sticky; top: 0; z-index: 20; background: var(--glass); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 1rem 2rem; min-height: 4rem; }
+  .name { color: var(--text); font-stretch: 116%; font-weight: 640; text-decoration: none; white-space: nowrap; }
+  nav { margin-left: auto; }
+  nav ul { display: flex; gap: .25rem; }
+  nav a { display: block; padding: .55rem .8rem; color: var(--text); text-decoration: none; border-bottom: 2px solid transparent; }
+  nav a:hover { border-color: var(--line-strong); }
+  nav a[aria-current] { border-color: var(--sun); }
+  .tools { display: flex; align-items: center; gap: .75rem; }
+  .theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+  .theme:hover { background: var(--raised); }
+  .cv { padding: .5rem 1rem; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--text); font-weight: 560; text-decoration: none; white-space: nowrap; }
+  .cv:hover { border-color: var(--text); background: var(--raised); }
+  @media (max-width: 47rem) {
+    .bar { flex-wrap: wrap; justify-content: space-between; padding-block: .5rem .25rem; gap: 0 .5rem; }
+    .tools { gap: .25rem; }
+    nav { order: 3; width: calc(100% + 1.6rem); margin: 0 -.8rem; }
+    nav ul { justify-content: space-between; }
+    .cv { padding: .4rem .8rem; }
+  }
+  .site-footer { border-top: 1px solid var(--line); background: var(--sunk); }
+  .foot { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; padding-block: 2.5rem; }
+  .foot ul { display: flex; gap: 1.5rem; }
+  .foot a { display: inline-block; padding-block: .25rem; }
+  .note { grid-column: 1 / -1; max-width: 44rem; color: var(--muted); font-size: .9375rem; }
+  @media (max-width: 40rem) { .foot { grid-template-columns: 1fr; } }
+</style>

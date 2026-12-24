@@ -1,0 +1,25 @@
+---
+import type { Project } from '../data/types';
+interface Props { project: Project; level?: 'h2' | 'h3' }
+const { project: p, level: Tag = 'h3' } = Astro.props;
+---
+<article class="row">
+  <div>
+    <Tag class="t"><a href={`/work/${p.slug}/`}>{p.title}</a></Tag>
+    <p class="who">{p.role}{p.period && `, ${p.period}`}</p>
+  </div>
+  <div>
+    <p>{p.summary}</p>
+    <p class="stack">{p.stack.join(', ')}</p>
+  </div>
+</article>
+<style>
+  .row { position: relative; display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr; gap: .5rem 2.5rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+  .t { font-size: 1.3rem; font-stretch: 112%; }
+  .t a { color: var(--text); }
+  .t a::after { content: ''; position: absolute; inset: 0; }
+  .row:hover { border-color: var(--sun); } .row:hover .t a { color: var(--link); }
+  .who, .stack { color: var(--muted); font-size: .9688rem; }
+  .who { margin-top: .35rem; } .stack { margin-top: .5rem; }
+  @media (max-width: 47rem) { .row { grid-template-columns: 1fr; } }
+</style>

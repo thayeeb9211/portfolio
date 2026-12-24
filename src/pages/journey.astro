@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { months, roles } from '../data/career';
+import { awards, certifications, profile } from '../data/profile';
+const events = months.flatMap((m) => (m.events ?? []).map((e) => ({ ...e, m }))).reverse();
+---
+<Base title="Journey" description="From customer support to Tier 3 in 11 months, then into automation, software and test engineering at Enphase Energy.">
+  <div class="wrap top">
+    <h1>Support was where I learned what to build</h1>
+    <p class="lead">I moved from first-line support to Tier 3 in 11 months. My title today is {profile.currentTitle}; automation, software and test work are a growing part of that role.</p>
+  </div>
+  <section class="wrap" aria-labelledby="roles">
+    <h2 id="roles">Roles</h2>
+    {roles.map((r) => (
+      <article class="role">
+        <div><h3>{r.title}</h3><p>{r.org}</p><p class="muted">{r.period}</p></div>
+        <div><p class="say">{r.lead}</p><ul>{r.points.map((p) => <li>{p}</li>)}</ul></div>
+      </article>
+    ))}
+  </section>
+  <section class="wrap" aria-labelledby="moments">
+    <h2 id="moments">Moments at Enphase, latest first</h2>
+    <ol role="list" class="line">
+      {events.map((e) => (
+        <li class={`l${e.m.level}`}>
+          <p class="when">{e.m.label}</p>
+          <div><h3>{e.title}</h3><p>{e.text}</p>{e.href && <p><a href={e.href}>{e.linkText}</a></p>}</div>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="wrap cols" aria-label="Awards, certifications and education">
+    <div id="awards"><h2>Awards</h2><ul role="list">{awards.map((a) => <li><strong>{a.title}</strong><span>{a.detail}, {a.date}</span></li>)}</ul></div>
+    <div>
+      <div id="certifications"><h2>Certifications</h2><ul role="list">{certifications.map((c) => <li><strong>{c.title}</strong><span>{c.by}</span></li>)}</ul></div>
+      <div id="education" class="edu"><h2>Education</h2><p><strong>{profile.education.degree}</strong></p><p>{profile.education.school}, {profile.education.date}</p><p>{profile.education.grade}. {profile.education.note}</p></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .top { padding-block: clamp(2.5rem, 5vw, 4.5rem) 0; } h1 { max-width: 50rem; }
+  .lead { margin-top: 1.1rem; font-size: 1.25rem; line-height: 1.5; max-width: 44rem; }
+  section { padding-top: 4rem; } section:last-of-type { padding-bottom: 5rem; } h2 { margin-bottom: 1.4rem; }
+  .role { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem 3rem; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+  .say { font-size: 1.15rem; line-height: 1.5; margin-bottom: .9rem; } .role ul { padding-left: 1.1rem; max-width: 42rem; } .role li + li { margin-top: .45rem; }
+  .line li { display: grid; grid-template-columns: 8rem 1fr; gap: 0 2rem; }
+  .line li > div { position: relative; padding: 0 0 2.25rem 2rem; border-left: 4px solid var(--c); max-width: 46rem; }
+  .line li > div::before { content: ''; position: absolute; left: -11px; top: 4px; width: 18px; height: 18px; border-radius: 4px; background: var(--c); }
+  .line li > div > p { margin-top: .35rem; } .when { font-weight: 600; }
+  .l1 { --c: var(--l1); } .l2 { --c: var(--l2); } .l3 { --c: var(--l3); } .l4 { --c: var(--l4); } .l5 { --c: var(--l5); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 4rem; } .cols li { padding: .8rem 0; border-top: 1px solid var(--line); } .cols li span { display: block; color: var(--muted); }
+  .edu { margin-top: 3rem; } .edu p + p { margin-top: .3rem; }
+  @media (max-width: 47rem) { .role, .cols { grid-template-columns: 1fr; } .line li { grid-template-columns: 1fr; } .line li > div { margin: .4rem 0 0 7px; } }
+</style>
