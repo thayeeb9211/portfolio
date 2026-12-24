@@ -1,0 +1,114 @@
+---
+/** The first screen. A working line: cases are scanned, wait for a person at the barrier, then recover. */
+import { profile } from '../data/profile';
+import { lenses } from '../data/lenses';
+const words = profile.headline.map((l) => l.split(' '));
+let n = 0;
+---
+<section class="hero" aria-labelledby="hero-h" data-hero>
+  <div class="stage" data-stage>
+    <picture>
+      <source media="(max-width: 62rem)" srcset="/media/line-small.webp" width="840" height="920" />
+      <img src="/media/line.webp" width="1800" height="1360" alt="" fetchpriority="high" />
+    </picture>
+    <canvas data-canvas aria-hidden="true"></canvas>
+    <div class="ask glass" data-ask hidden>
+      <span id="ask-t">This one is waiting for a person</span>
+      <button type="button" class="button primary" data-approve aria-describedby="ask-t">Approve</button>
+    </div>
+  </div>
+  <div class="wrap inner">
+    <div class="copy">
+      <h1 id="hero-h">{words.map((line, li) => <span class="ln">{line.map((w) => <><span class="w"><span style={`--i:${n++}`}>{w}</span></span>{' '}</>)}{li < words.length - 1 && ' '}</span>)}</h1>
+      <div class="under">
+        <p class="who"><strong>{profile.name}</strong>, {profile.currentTitle.replace('Tier 3', 'Tier\u00a03')} at {profile.employer}</p>
+        <p class="pitch">{profile.pitch}</p>
+        <div class="actions">
+          <a class="button primary" href="/work/">Explore My Engineering Work</a>
+          <a class="button" href={profile.cv} download>View Resume</a>
+          <a class="button plain" href="#contact">Let’s Connect</a>
+        </div>
+      </div>
+    </div>
+    <p class="sr" role="status" data-status></p>
+    <ul class="cards" role="list">
+      {lenses.map((l) => (
+        <li class={`glass card ${l.id}`}>
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+            {l.id === 'ai' && <><path d="M12 56V26a14 14 0 0 1 14-14h12a14 14 0 0 1 14 14v30" fill="none" stroke="#2447f0" stroke-width="9" stroke-linecap="round" /><rect x="23" y="34" width="18" height="18" rx="5" fill="#10b981" /></>}
+            {l.id === 'software' && <><path d="M23 8c-8 0-9 4-9 10v6c0 5-2 8-7 8 5 0 7 3 7 8v6c0 6 1 10 9 10M41 8c8 0 9 4 9 10v6c0 5 2 8 7 8-5 0-7 3-7 8v6c0 6-1 10-9 10" fill="none" stroke="#2447f0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><rect x="26" y="26" width="12" height="12" rx="4" fill="#ffb21a" /></>}
+            {l.id === 'test' && <><rect x="6" y="6" width="52" height="52" rx="14" fill="#10b981" /><path d="m19 33 9 9 18-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></>}
+          </svg>
+          <div><h2><a href={`#hiring`} data-lens={l.id}>{l.label}</a></h2><p>{l.lead}</p></div>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <button type="button" class="pause glass" data-pause aria-pressed="false" hidden><span>Pause motion</span></button>
+</section>
+<script>
+  import { run, wantsStill, whenIdle } from '../scripts/stage';
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (root && !wantsStill()) whenIdle(async () => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const box = $('[data-stage]'), canvas = $<HTMLCanvasElement>('[data-canvas]'), ask = $('[data-ask]'), approve = $<HTMLButtonElement>('[data-approve]'), pause = $<HTMLButtonElement>('[data-pause]'), status = $('[data-status]');
+    try {
+      const { createLine } = await import('../three/line');
+      await document.fonts.ready; // the floor markings use the site's font
+      const line = createLine(canvas);
+      let shown: boolean | undefined, approvals = 0;
+      const beside = matchMedia('(min-width: 62.0625rem)'), under = $('.under');
+      const scene = { ...line, resize: (w: number, h: number) => line.resize(w, h, beside.matches ? under.getBoundingClientRect().bottom - box.getBoundingClientRect().top : 0, ask.offsetHeight || 118) };
+      const control = run(scene, box, () => {
+        const g = line.gatePoint(), w = line.waiting();
+        ask.style.transform = `translate(${Math.round(g.x * box.clientWidth)}px, ${Math.round(g.y * box.clientHeight)}px) translate(-50%, -100%)`;
+        if (w !== shown) { shown = w; ask.classList.toggle('off', !w); approve.disabled = !w; if (w && approvals) status.textContent = 'The next case is waiting for approval.'; }
+      });
+      ask.hidden = pause.hidden = false; root.classList.add('live');
+      approve.addEventListener('click', () => {
+        if (!line.approve()) return;
+        approvals++; status.textContent = 'Approved. The barrier is open and the case moves on to recovery.';
+        if (pause.getAttribute('aria-pressed') === 'true') pause.click();
+      });
+      pause.addEventListener('click', () => { const on = pause.getAttribute('aria-pressed') !== 'true'; pause.setAttribute('aria-pressed', String(on)); control.pause(on); });
+      if (matchMedia('(pointer: fine)').matches) root.addEventListener('pointermove', (e) => line.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
+    } catch { /* No WebGL: the still picture stays. */ }
+  });
+</script>
+<style>
+  .hero { position: relative; overflow: clip; background: var(--wall); }
+  .stage { position: absolute; inset: 0; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; }
+  .live canvas { opacity: 1; }
+  .inner { position: relative; display: flex; flex-direction: column; min-height: max(100svh + 10rem, 67rem); padding-block: 8.25rem 2.5rem; pointer-events: none; }
+  .inner :is(a, .card) { pointer-events: auto; }
+  h1 { font-size: clamp(2.75rem, 1rem + 6.1vw, 6.75rem); line-height: .97; letter-spacing: -.048em; font-weight: 570; }
+  .ln { display: block; }
+  .w { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .16em; margin-bottom: -.16em; }
+  .w > span { display: inline-block; }
+  :global(.js) .w > span { animation: rise .9s calc(var(--i) * 90ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+  @keyframes rise { from { transform: translateY(105%) rotate(4deg); } }
+  .under { margin-top: 1.5rem; max-width: 47rem; }
+  .pitch { margin-top: .5rem; max-width: 45rem; text-wrap: balance; font-size: 1.1875rem; line-height: 1.5; }
+  .actions { margin-top: 1.5rem; }
+  .ask { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: .5rem; padding: .85rem 1rem 1rem; border-radius: 22px; font-size: .9688rem; font-weight: 540; line-height: 1.25; text-align: center; white-space: nowrap; transition: opacity .3s; z-index: 2; }
+  .ask::after { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 1.4rem; background: var(--white); }
+  .ask .button { width: 100%; min-height: 2.75rem; background: var(--wait); color: #0b1437; } .ask .button:hover { background: #ffc552; }
+  .ask.off { opacity: 0; pointer-events: none; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: auto; }
+  .card { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start; padding: 1.5rem; transition: transform .25s, background .25s; }
+  .card:hover { transform: translateY(-6px); background: rgb(255 255 255 / .82); } .card svg { transition: transform .35s; } .card:hover svg { transform: rotate(-6deg) scale(1.08); }
+  .card h2 { font-size: 1.3125rem; letter-spacing: -.02em; line-height: 1.2; font-weight: 600; } .card a { color: inherit; text-decoration: none; } .card a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .card a:focus-visible { outline: none; } .card:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .card p { margin-top: .4rem; line-height: 1.45; }
+  .pause { position: absolute; right: max(1.25rem, 50% - 40rem); bottom: 14.5rem; z-index: 3; min-height: 2.5rem; padding: .3rem 1rem; border-radius: 99px; font-size: .9375rem; cursor: pointer; }
+  .pause[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  @media (max-width: 62rem) {
+    .hero { display: flex; flex-direction: column; } .inner { display: contents; }
+    .copy { order: 1; padding: 7.5rem 1.25rem 0; } .stage { order: 2; position: relative; inset: auto; height: clamp(27rem, 62vw, 38rem); margin-top: -3rem; }
+    .cards { order: 3; position: relative; grid-template-columns: 1fr; gap: .75rem; margin: -2.25rem 1.25rem 2.5rem; } .card { padding: 1.25rem; background: rgb(255 255 255 / .78); }
+    .pause { top: auto; bottom: auto; right: 1.25rem; order: 4; position: static; align-self: center; margin-bottom: 2rem; }
+    .copy { position: relative; z-index: 2; } .ask { font-size: .875rem; padding: .6rem .7rem .7rem; }
+  }
+</style>

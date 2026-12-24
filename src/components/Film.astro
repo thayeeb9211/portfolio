@@ -1,0 +1,57 @@
+---
+import { film } from '../data/t3x';
+interface Props { id?: string }
+const { id = 'film' } = Astro.props;
+---
+<figure class="film" data-film id={id}>
+  <div class="frame">
+    <video poster={film.poster} width="1920" height="1080" preload="none" playsinline muted controls aria-label="EnSmart T3X, an illustrated film" data-video>
+      <source src={film.small} type="video/mp4" media="(max-width: 50rem)" />
+      <source src={film.src} type="video/mp4" />
+      <a href={film.src}>Download the film</a>
+    </video>
+    <button type="button" class="play" data-play hidden><span class="pill"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.200v13.600a.8.800 0 0 0 1.200.700l10.900-6.800a.8.800 0 0 0 0-1.400L9.200 4.500A.8.800 0 0 0 8 5.200Z" fill="currentColor" /></svg><span data-label>Play the film</span></span></button>
+  </div>
+  <figcaption>
+    <p>{film.note}</p>
+    <details><summary>Read what happens in the film</summary><ol>{film.transcript.map((t) => <li>{t}</li>)}</ol></details>
+  </figcaption>
+</figure>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-film]')) {
+    const video = root.querySelector<HTMLVideoElement>('[data-video]')!, play = root.querySelector<HTMLButtonElement>('[data-play]')!, label = root.querySelector<HTMLElement>('[data-label]')!;
+    const pick = () => new URL((matchMedia('(max-width: 50rem)').matches ? video.querySelector<HTMLSourceElement>('source[media]') : video.querySelector<HTMLSourceElement>('source:not([media])'))!.src).pathname;
+    video.controls = false; play.hidden = false;
+    let ready: Promise<void> | undefined;
+    /**
+     * Safari only plays video from servers that can send part of a file. Some free hosts cannot,
+     * so check first, and if needed download the whole film and play it from memory.
+     */
+    const load = () => (ready ??= (async () => {
+      const src = pick(), stop = new AbortController();
+      const probe = await fetch(src, { headers: { Range: 'bytes=0-1' }, signal: stop.signal });
+      if (probe.status === 206) { stop.abort(); video.src = src; return; }
+      const total = Number(probe.headers.get('content-length')), reader = probe.body!.getReader(), parts: Uint8Array<ArrayBuffer>[] = []; let got = 0;
+      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value as Uint8Array<ArrayBuffer>); got += value.length; if (total) label.textContent = `Loading ${Math.round((got / total) * 100)}%`; }
+      video.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+    })());
+    const start = async () => {
+      if (play.disabled) return;
+      play.disabled = true; label.textContent = 'Loading';
+      try { await load(); await video.play(); root.classList.add('playing'); video.controls = true; video.focus({ preventScroll: true }); play.hidden = true; }
+      catch { ready = undefined; label.textContent = 'The film did not load. Try again'; }
+      finally { play.disabled = false; }
+    };
+    play.addEventListener('click', () => void start());
+    video.addEventListener('ended', () => { root.classList.remove('playing'); video.controls = false; label.textContent = 'Play again'; play.hidden = false; });
+    new IntersectionObserver(([e]) => { if (!e?.isIntersecting && !video.paused) video.pause(); }).observe(video);
+  }
+</script>
+<style>
+  .frame { position: relative; border-radius: clamp(16px, 2.4vw, 34px); overflow: hidden; background: #04071a; border: 1px solid rgb(134 156 255 / .28); box-shadow: 0 0 0 clamp(6px, .9vw, 12px) rgb(134 156 255 / .08), 0 60px 140px -30px rgb(60 100 255 / .5); }
+  video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .play { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: clamp(.75rem, 3vw, 2.5rem); width: 100%; border: 0; background: linear-gradient(0deg, rgb(4 7 26 / .5), rgb(4 7 26 / 0) 45%); cursor: pointer; }
+  .pill { display: flex; align-items: center; gap: .5rem; min-height: clamp(3rem, 5vw, 4.5rem); padding: 0 clamp(1.1rem, 2vw, 2rem) 0 clamp(.8rem, 1.5vw, 1.5rem); border-radius: 99px; background: #fff; color: #0b1437; font-size: clamp(1rem, .9rem + .6vw, 1.375rem); font-weight: 580; letter-spacing: -.015em; transition: transform .25s, background .25s; } .play:hover .pill { transform: scale(1.05); background: #ffb21a; }
+  .play:focus-visible { outline: none; } .play:focus-visible .pill { outline: 4px solid #ffd27a; outline-offset: 4px; }
+  figcaption { display: grid; gap: .4rem; margin-top: 1.75rem; color: var(--muted); } summary { cursor: pointer; min-height: 1.75rem; color: var(--link); width: fit-content; } ol { padding: 1rem 0 0 1.3rem; max-width: 46rem; } li + li { margin-top: .5rem; }
+</style>

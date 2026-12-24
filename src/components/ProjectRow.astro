@@ -1,0 +1,22 @@
+---
+import type { Project } from '../data/types';
+interface Props { project: Project; level?: 'h2' | 'h3' }
+const { project: p, level: Tag = 'h3' } = Astro.props;
+---
+<article class="row">
+  <div>
+    <Tag class="t"><a href={`/work/${p.slug}/`}>{p.title}</a></Tag>
+    <p class="who">{p.role}{p.period && `, ${p.period}`}</p>
+  </div>
+  <div>
+    <p>{p.summary}</p>
+    <p class="stack">{p.stack.join(', ')}</p>
+  </div>
+</article>
+<style>
+  .row { position: relative; display: grid; grid-template-columns: minmax(15rem, 1fr) 1.7fr; gap: .5rem 3rem; padding: 1.9rem 2rem; margin-top: .75rem; border-radius: var(--radius); background: var(--paper); transition: transform .25s, box-shadow .25s, background .25s; }
+  .row:hover { background: var(--white); transform: translateY(-3px); box-shadow: var(--lift); }
+  .t { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -.035em; } .t a { color: var(--text); text-decoration: none; } .t a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } .row:hover .t a { text-decoration: underline; text-decoration-thickness: 2px; }
+  .who, .stack { color: var(--muted); font-size: 1rem; } .who { margin-top: .45rem; } .stack { margin-top: .6rem; }
+  @media (max-width: 47rem) { .row { grid-template-columns: 1fr; padding: 1.5rem; } }
+</style>

@@ -1,0 +1,83 @@
+---
+/** Support, Tier 3, automation: one set of 1,600 blocks that changes shape as you scroll. */
+import { stages } from '../data/career';
+import { profile } from '../data/profile';
+---
+<section class="story" aria-labelledby="story-h" data-story>
+  <div class="wrap say"><h2 id="story-h">{profile.story}</h2></div>
+  <div class="track" data-track>
+    <div class="pin">
+      <div class="canvas-box" data-box><canvas data-canvas aria-hidden="true"></canvas></div>
+      <ol class="wrap stages" role="list">
+        {stages.map((s, i) => (
+          <li data-stage={i}>
+            <img src={`/media/story-${s.id}.webp`} width="1200" height="900" alt={s.alt} loading="lazy" />
+            <div class="glass panel">
+              <p class="name"><strong>{s.name}</strong><span>{s.when}</span></p>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="rail wrap" data-rail hidden>
+        <div class="line"><i data-fill></i></div>
+        {stages.map((s, i) => <button type="button" data-go={i}><span class="dot"></span>{s.name}</button>)}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { run, wantsStill } from '../scripts/stage';
+  const root = document.querySelector<HTMLElement>('[data-story]');
+  if (root && !wantsStill()) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const near = new IntersectionObserver(async ([e]) => {
+      if (!e?.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { createCases } = await import('../three/cases');
+        const scene = createCases($<HTMLCanvasElement>('[data-canvas]')), track = $('[data-track]'), items = [...root.querySelectorAll<HTMLElement>('[data-stage]')], go = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')], fill = $('[data-fill]');
+        root.classList.add('live'); $('[data-rail]').hidden = false;
+        const ramp = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+        let active = -1;
+        const sync = () => {
+          const r = track.getBoundingClientRect(), x = ramp(-r.top, 0, r.height - innerHeight), p = ramp(x, 0.16, 0.42) + ramp(x, 0.58, 0.84), now = Math.round(p);
+          scene.setProgress(p); fill.style.transform = `scaleX(${p / 2})`;
+          if (now !== active) { active = now; items.forEach((el, i) => el.classList.toggle('on', i === now)); go.forEach((b, i) => { b.classList.toggle('past', i <= now); if (i === now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
+        };
+        addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+        go.forEach((b, i) => b.addEventListener('click', () => { const r = track.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * [0.02, 0.5, 0.97][i]!, behavior: 'smooth' }); }));
+        run(scene, $('[data-box]'));
+      } catch { root.classList.remove('live'); }
+    }, { rootMargin: '900px' });
+    near.observe(root);
+  }
+</script>
+<style>
+  .story { background: var(--wall); }
+  .say { padding-block: clamp(5rem, 3rem + 8vw, 10rem) clamp(2.5rem, 5vw, 4rem); }
+  .say h2 { max-width: 66rem; font-size: clamp(2.25rem, 1.1rem + 4.6vw, 5.25rem); letter-spacing: -.042em; line-height: 1; }
+  .canvas-box { display: none; }
+  .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; padding-bottom: 5rem; }
+  .stages li { display: flex; flex-direction: column; } .stages img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  .panel { padding: 1.75rem; } .stages .panel { margin: -3rem .75rem 0; flex: 1; position: relative; }
+  .name { display: flex; flex-wrap: wrap; gap: .1rem 1rem; justify-content: space-between; } .name span { color: var(--muted); }
+  .panel h3 { margin: 1.25rem 0 .75rem; font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem); letter-spacing: -.035em; line-height: 1.05; font-weight: 570; }
+  .live .track { height: 420vh; }
+  .live .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+  .live .canvas-box { display: block; position: absolute; inset: 0; } .live canvas { width: 100%; height: 100%; display: block; }
+  .live .stages { position: absolute; inset: 0; display: block; padding: 0; pointer-events: none; }
+  .live .stages li { position: absolute; left: 0; top: 50%; width: min(29rem, 100%); transform: translateY(-46%); opacity: 0; transition: opacity .45s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .live .stages li.on { opacity: 1; transform: translateY(-54%); } .live .stages img { display: none; } .live .stages .panel { margin: 0; }
+  .rail { position: absolute; inset: auto 0 2rem; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+  .rail .line { position: absolute; left: .5rem; right: .5rem; top: 1.32rem; height: 3px; background: var(--line); border-radius: 3px; } .line i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; border-radius: inherit; }
+  .rail button { position: relative; display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; padding: 0 1rem 0 .4rem; border: 0; background: var(--wall); border-radius: 99px; cursor: pointer; font-weight: 540; color: var(--muted); } .rail button:last-child { padding-right: .4rem; } .rail button.past { color: var(--text); }
+  .dot { width: 1rem; height: 1rem; border-radius: 5px; background: var(--line-strong); transition: background .3s, transform .3s; } .past .dot { background: var(--ink); } [aria-current] .dot { background: var(--good); transform: scale(1.35); }
+  @media (max-width: 62rem) {
+    .stages { grid-template-columns: 1fr; gap: 2.5rem; }
+    .live .stages li { top: auto; bottom: 6.25rem; transform: translateY(16px); } .live .stages li.on { transform: none; } .panel { padding: 1.35rem; } .panel h3 { margin: .8rem 0 .5rem; }
+    .live .panel { background: rgb(255 255 255 / .8); }
+  }
+  @media (max-width: 40rem) { .rail button { font-size: 0; padding: 0 .9rem; } .rail button[aria-current] { font-size: .9688rem; } }
+</style>

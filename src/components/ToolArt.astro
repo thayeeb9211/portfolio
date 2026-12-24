@@ -1,0 +1,45 @@
+---
+/** Small illustrations for the four tools. Each shows what the tool does. */
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+{slug === 'coo-mail-forge' && (
+  <dl class="bars">
+    <div style="--w:100%;--c:#aeb6c5"><dt>By hand</dt><dd>4.5 minutes a case</dd></div>
+    <div style="--w:55.6%;--c:#2447f0"><dt>With COO Mail Forge</dt><dd>2.5 minutes</dd></div>
+  </dl>
+)}
+{slug === 'battery-ble-recovery' && (
+  <svg viewBox="0 0 320 170" aria-hidden="true" class="bat">
+    <rect x="96" y="22" width="128" height="132" rx="24" fill="#fff" /><rect x="138" y="10" width="44" height="16" rx="7" fill="#aeb6c5" />
+    {[0, 1, 2, 3].map((i) => <rect class="cell" style={`--i:${3 - i}`} x="112" y={38 + i * 27} width="96" height="20" rx="8" fill="#10b981" />)}
+    {[0, 1].map((i) => <><path class="wave" style={`--i:${i}`} d={`M${70 - i * 22} ${60 - i * 12}q-${14 + i * 6} ${28 + i * 12} 0 ${56 + i * 24}`} fill="none" stroke="#2447f0" stroke-width="7" stroke-linecap="round" /><path class="wave" style={`--i:${i}`} d={`M${250 + i * 22} ${60 - i * 12}q${14 + i * 6} ${28 + i * 12} 0 ${56 + i * 24}`} fill="none" stroke="#2447f0" stroke-width="7" stroke-linecap="round" /></>)}
+  </svg>
+)}
+{slug === 'flashlogs-maestro' && (
+  <svg viewBox="0 0 460 170" aria-hidden="true" class="log">
+    <path d="M8 62H452" stroke="#ff5135" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round" />
+    <path class="trace" pathLength="1" d="M8 112C30 92 44 92 62 108S100 128 122 104 150 84 170 100 196 20 218 24 238 122 262 116 296 92 316 104 340 34 358 36 378 124 400 114 436 96 452 104" fill="none" stroke="#2447f0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="207" y="10" width="22" height="22" rx="7" fill="#ff5135" /><rect x="347" y="22" width="22" height="22" rx="7" fill="#ff5135" />
+  </svg>
+)}
+{slug === 'smehelp' && (
+  <svg viewBox="0 0 320 170" aria-hidden="true" class="chat">
+    <path d="M40 26h140a20 20 0 0 1 20 20v26a20 20 0 0 1-20 20H64l-24 18V92a20 20 0 0 1-20-20V46a20 20 0 0 1 20-20Z" fill="#fff" /><path d="M46 50h112M46 68h72" stroke="#aeb6c5" stroke-width="8" stroke-linecap="round" />
+    <path d="M144 80h132a20 20 0 0 1 20 20v24a20 20 0 0 1-20 20v18l-24-18H144a20 20 0 0 1-20-20v-24a20 20 0 0 1 20-20Z" fill="#2447f0" /><path d="m178 112 14 14 32-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+<style>
+  svg { display: block; width: 100%; height: 100%; max-height: 13rem; }
+  .bars { display: grid; gap: .9rem; align-content: center; height: 100%; }
+  .bars div { width: var(--w); min-width: 13.5rem; padding: .9rem 1.25rem; border-radius: 16px; background: var(--c); color: #0b1437; } .bars div:last-child { color: #fff; }
+  .bars dt { font-size: .9375rem; } .bars dd { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  @supports (animation-timeline: view()) {
+    .bars div { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 38%; transform-origin: 0 0; }
+    .trace { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 30% cover 48%; }
+    .cell { animation: fill linear both; animation-timeline: view(); animation-range: entry calc(20% + var(--i) * 18%) entry calc(60% + var(--i) * 18%); }
+    @keyframes grow { from { clip-path: inset(0 100% 0 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes fill { from { opacity: .12; } }
+  }
+</style>

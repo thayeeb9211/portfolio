@@ -1,0 +1,71 @@
+---
+import { suggestions } from '../lib/assistant/knowledge';
+import { profile } from '../data/profile';
+const provider = import.meta.env.PUBLIC_ASSISTANT_PROVIDER ?? 'local';
+---
+<div class="ask-box" data-provider={provider}>
+  <p class="status" data-status>The assistant needs JavaScript. Without it, use the <a href="/work/">work</a> and <a href="/skills/">skills</a> pages, or <a href={`mailto:${profile.email}`}>email Thayeeb</a>.</p>
+  <div class="log" role="log" aria-label="Conversation" data-log></div>
+  <form data-form hidden>
+    <label for="q">Your question</label>
+    <div class="line">
+      <input class="field" id="q" name="q" type="text" maxlength="300" autocomplete="off" required />
+      <button class="button primary" type="submit">Ask</button>
+    </div>
+  </form>
+  <div class="try" data-try hidden>
+    <h2>Try one of these</h2>
+    <div class="chips">{suggestions.map((s) => <button type="button" class="chip" data-suggest>{s}</button>)}</div>
+  </div>
+</div>
+<script>
+  import { getProvider } from '../lib/assistant';
+  import type { Answer } from '../lib/assistant/types';
+  const root = document.querySelector<HTMLElement>('.ask-box');
+  if (root) {
+    const provider = getProvider(root.dataset.provider);
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const log = $('[data-log]'), form = $<HTMLFormElement>('[data-form]'), input = $<HTMLInputElement>('#q'), submit = $<HTMLButtonElement>('form button');
+    $('[data-status]').textContent = provider.label;
+    form.hidden = false; $('[data-try]').hidden = false;
+
+    const add = (cls: string, text: string) => {
+      const el = document.createElement('div'); el.className = cls;
+      const p = document.createElement('p'); p.textContent = text; el.append(p); log.append(el);
+      return el;
+    };
+    const addAnswer = (a: Answer) => {
+      const el = add('a', a.text);
+      if (!a.sources.length) return;
+      const ul = document.createElement('ul');
+      for (const s of a.sources) {
+        // Only same-site links, whatever a provider returns.
+        if (!s.href.startsWith('/') || s.href.startsWith('//')) continue;
+        const li = document.createElement('li'), link = document.createElement('a');
+        link.href = s.href; link.textContent = s.title; li.append(link); ul.append(li);
+      }
+      el.append(ul);
+    };
+    const ask = async (q: string) => {
+      const question = q.trim().slice(0, 300);
+      if (!question || submit.disabled) return;
+      submit.disabled = true;
+      const el = add('q', question); input.value = '';
+      try { addAnswer(await provider.ask(question)); }
+      catch { add('a', 'That did not work. Try again, or use the work and skills pages.'); }
+      finally { submit.disabled = false; el.scrollIntoView({ block: 'nearest' }); }
+    };
+    form.addEventListener('submit', (e) => { e.preventDefault(); void ask(input.value); });
+    root.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((b) => b.addEventListener('click', () => void ask(b.textContent ?? '')));
+    const preset = new URLSearchParams(location.search).get('q');
+    if (preset) void ask(preset);
+  }
+</script>
+<style is:global>
+  .ask-box { max-width: 52rem; } .ask-box .status { color: var(--muted); }
+  .ask-box .log { display: grid; gap: 1rem; margin-top: 2rem; } .ask-box .log > div { padding: 1.1rem 1.5rem; }
+  .ask-box .q { justify-self: end; max-width: 85%; background: var(--cobalt); color: #fff; border-radius: 26px 26px 6px 26px; }
+  .ask-box .a { justify-self: start; background: var(--white); border-radius: 26px 26px 26px 6px; box-shadow: var(--lift); } .ask-box .a ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .6rem; list-style: none; }
+  .ask-box form { margin-top: 2rem; } .ask-box label { display: block; margin: 0 0 .5rem 1.4rem; font-weight: 560; } .ask-box .line { display: flex; gap: .6rem; }
+  .ask-box .try { margin-top: 3rem; } .ask-box .try h2 { font-size: 1.375rem; letter-spacing: -.02em; margin-bottom: 1rem; }
+</style>

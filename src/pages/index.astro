@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroLine from '../components/HeroLine.astro';
+import Story from '../components/Story.astro';
+import Film from '../components/Film.astro';
+import ToolArt from '../components/ToolArt.astro';
+import { profile, awards } from '../data/profile';
+import { projects, bySlug } from '../data/projects';
+import { lenses } from '../data/lenses';
+import { showcase } from '../data/t3x';
+import { suggestions } from '../lib/assistant/knowledge';
+const t3x = bySlug('ensmart-t3x')!, hub = bySlug('ensmart-hub')!;
+const bugs = hub.sections.find((s) => s.id === 'debugging')!.blocks.flatMap((b) => (b.type === 'fixes' ? b.items : []));
+---
+<Base>
+  <HeroLine />
+  <Story />
+
+  <section class="cinema night" aria-labelledby="t3x">
+    <div class="wrap">
+      <h2 id="t3x"><span class="wide">{showcase.title}</span> <span class="line">{showcase.line}</span></h2>
+      <p class="lead">{showcase.subtitle}</p>
+      <Film />
+      <ul class="proof" role="list">
+        {t3x.facts!.map((f) => <li><strong class="wide">{f.value}</strong><span>{f.label}</span></li>)}
+      </ul>
+      <p><a class="button primary" href="/work/ensmart-t3x/">Explore EnSmart T3X</a></p>
+    </div>
+  </section>
+
+  <section class="hub section" aria-labelledby="hub">
+    <div class="wrap">
+      <h2 id="hub">Finding what’s really wrong</h2>
+      <p class="lead">{hub.title} is the production web platform that 50+ support engineers use every day. I’m one contributor on a cross-functional team. Here are five of the ten bugs I traced and fixed in it.</p>
+      <div class="bugs" data-tabs>
+        <div class="symptoms" role="tablist" aria-label="What people saw" aria-orientation="vertical" hidden>
+          {bugs.map((b, i) => <button type="button" role="tab" id={`tab-bug${i}`} aria-controls={`panel-bug${i}`} aria-selected={i === 0 ? 'true' : 'false'}>{b.problem}</button>)}
+        </div>
+        <div class="answers">
+          {bugs.map((b, i) => (
+            <div class="glass answer" role="tabpanel" id={`panel-bug${i}`} aria-labelledby={`tab-bug${i}`}>
+              <h3>{b.problem}</h3>
+              <dl><div class="cause"><dt>Cause</dt><dd>{b.cause}</dd></div><div class="fix"><dt>Fix</dt><dd>{b.fix}</dd></div></dl>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p class="go"><a class="button" href="/work/ensmart-hub/">Read the EnSmart Hub case study</a></p>
+    </div>
+  </section>
+
+  <section class="tools section" aria-labelledby="tools">
+    <div class="wrap">
+      <h2 id="tools">Tools that began as someone’s daily chore</h2>
+      <ul class="bento" role="list">
+        {projects.filter((p) => p.tier === 'tool').map((p) => (
+          <li class={p.slug}>
+            <div class="art"><ToolArt slug={p.slug} /></div>
+            <div><h3><a href={`/work/${p.slug}/`}>{p.title}</a></h3><p>{p.summary}</p><p class="muted">{p.role}. {p.stack.slice(0, 3).join(', ')}</p></div>
+          </li>
+        ))}
+      </ul>
+      <p class="go"><a class="button" href="/work/">See all work</a></p>
+    </div>
+  </section>
+
+  <section class="hiring section" id="hiring" aria-labelledby="hiring-h">
+    <div class="wrap" data-tabs data-hiring>
+      <h2 id="hiring-h">What are you hiring for?</h2>
+      <div class="chips" role="tablist" aria-label="Role type" hidden>
+        {lenses.map((l, i) => <button class="chip" role="tab" type="button" id={`tab-${l.id}`} aria-controls={`panel-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{l.label}</button>)}
+      </div>
+      {lenses.map((l) => (
+        <div class="lens" id={`panel-${l.id}`} role="tabpanel" aria-labelledby={`tab-${l.id}`}>
+          <p class="lead">{l.lead}</p>
+          <ul role="list">{l.evidence.map((e) => <li><h3><a href={e.href}>{e.claim}</a></h3><p>{e.detail}</p><p class="muted">{e.source}</p></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="two section" aria-label="Recognition and questions">
+    <div class="wrap">
+      <div>
+        <h2>Recognition</h2>
+        <ul role="list" class="awards">{awards.slice(0, 4).map((a) => <li><strong>{a.title}</strong><span>{a.detail}</span><time>{a.date}</time></li>)}</ul>
+        <p class="go"><a href="/journey/#awards">All awards and certifications</a></p>
+      </div>
+      <div>
+        <h2>Ask the portfolio</h2>
+        <p class="muted">Short answers from this site’s content, with links to the evidence.</p>
+        <ul role="list" class="asks">{[suggestions[6], suggestions[2], suggestions[4]].map((q) => <li><a href={`/ask/?q=${encodeURIComponent(q!)}`}>{q}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <h2 id="contact-h">Let’s connect</h2>
+      <p class="lead">I’m in {profile.location}. If you work on AI automation, software or test engineering, I’d like to hear from you. Email is the quickest way to reach me.</p>
+      <div class="actions">
+        <a class="button primary" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a class="button" href={profile.linkedin} rel="me noopener">LinkedIn</a>
+        <a class="button" href={profile.github} rel="me noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { setupTabs } from '../scripts/tabs';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const pick = setupTabs(root, 'hiring' in root.dataset ? new URLSearchParams(location.search).get('for') : null);
+    if ('hiring' in root.dataset) document.querySelectorAll<HTMLElement>('[data-lens]').forEach((a) => a.addEventListener('click', () => pick?.(a.dataset.lens!)));
+  });
+</script>
+<style>
+  .cinema { padding-block: clamp(5rem, 3rem + 7vw, 10rem); background: radial-gradient(70% 38rem at 50% 24rem, #14226b 0, transparent 100%), var(--night); border-radius: clamp(28px, 4vw, 56px); margin-inline: clamp(.5rem, 1.2vw, 1.25rem); overflow: clip; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cinema { animation: open linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+      @keyframes open { from { clip-path: inset(0 9% 0 9% round 90px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+    }
+  }
+  .cinema h2 { text-align: center; font-size: clamp(2.75rem, 1rem + 7.6vw, 8rem); line-height: .95; } .cinema .line { display: block; margin-top: 1.25rem; font-size: clamp(1.4rem, 1rem + 1.7vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; color: #c6d0ff; }
+  .cinema .lead { margin: 1.5rem auto clamp(2.5rem, 5vw, 4.5rem); text-align: center; max-width: 46rem; color: var(--muted); }
+  .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 3.5rem 0 3rem; } .proof li { padding-top: 1.25rem; border-top: 1px solid var(--line); } .proof strong { display: block; font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.75rem); line-height: 1; font-weight: 600; } .proof span { display: block; margin-top: .6rem; color: var(--muted); }
+  .cinema > div > p:last-child { text-align: center; }
+
+  .hub .lead { margin-top: 1.4rem; max-width: 50rem; } .go { margin-top: 2.5rem; }
+  .bugs { margin-top: 3rem; } .bugs.ready { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem 3.5rem; align-items: stretch; }
+  .symptoms { display: grid; } .symptoms[hidden] { display: none !important; }
+  .symptoms button { padding: 1.05rem 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 540; letter-spacing: -.028em; line-height: 1.15; color: var(--muted); cursor: pointer; transition: color .2s, padding .3s; }
+  .symptoms button:hover { color: var(--ink); } .symptoms button[aria-selected='true'] { color: var(--ink); padding-left: 1.75rem; background: linear-gradient(var(--fault), var(--fault)) 0 50% / 14px 14px no-repeat; }
+  .answers { display: grid; gap: 1rem; } .answer { padding: clamp(1.5rem, 3vw, 2.75rem); } .ready .answer { animation: settle .4s cubic-bezier(.2, .8, .2, 1); } @keyframes settle { from { opacity: .3; transform: translateY(14px); } }
+  .answer h3 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -.035em; line-height: 1.05; }
+  .answer dl { display: grid; gap: 1.5rem; margin-top: 1.75rem; } .answer dt { display: flex; align-items: center; gap: .6rem; font-weight: 600; } .answer dt::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--fault); } .answer .fix dt::before { background: var(--good); } .answer dd { margin-top: .35rem; font-size: 1.1875rem; line-height: 1.5; }
+
+  .tools { background: var(--paper); border-radius: clamp(28px, 4vw, 56px); } .tools h2 { max-width: 44rem; }
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem; margin-top: 3rem; }
+  .bento li { position: relative; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.75rem; border-radius: var(--radius); background: var(--wall); transition: transform .3s, box-shadow .3s; } .bento li:hover { transform: translateY(-6px); box-shadow: var(--lift); }
+  .bento li:nth-child(4n + 1), .bento li:nth-child(4n + 4) { grid-column: span 5; } .bento li:nth-child(4n + 2), .bento li:nth-child(4n + 3) { grid-column: span 7; }
+  .bento .coo-mail-forge { grid-column: span 7 !important; } .bento .battery-ble-recovery { grid-column: span 5 !important; } .bento .flashlogs-maestro { grid-column: span 7 !important; order: 4; } .bento .smehelp { grid-column: span 5 !important; order: 3; }
+  .art { height: 13rem; display: grid; align-items: center; } .bento h3 { font-size: 1.75rem; letter-spacing: -.03em; } .bento h3 a { color: inherit; text-decoration: none; } .bento h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } .bento li:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; } .bento p { margin-top: .5rem; max-width: 34rem; }
+
+  .hiring .chips { margin-top: 2rem; } .lens { margin-top: 2.25rem; }
+  .lens ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; margin-top: 2rem; } .lens li { padding: 1.5rem 0; border-top: 1px solid var(--line); } .lens li p { margin-top: .5rem; }
+  .two { padding-top: 0; } .two .wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem 6rem; } .two h2 { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); } .two h2 + .muted { margin-top: .75rem; }
+  .awards { margin-top: 1.5rem; } .awards li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .95rem 0; border-top: 1px solid var(--line); } .awards span { color: var(--muted); grid-row: 2; } .awards time { color: var(--muted); }
+  .asks { margin-top: 1.5rem; } .asks a { display: block; padding: .95rem 0; border-top: 1px solid var(--line); }
+  .contact { position: relative; padding-block: clamp(5rem, 3rem + 8vw, 10rem); background: var(--white); border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; }
+  .contact h2 { font-size: clamp(3.5rem, 1.5rem + 9vw, 10rem); letter-spacing: -.055em; line-height: .92; } .contact .lead { margin: 2rem 0; } .contact .button:not(.primary) { background: var(--paper); } .contact .button { max-width: 100%; overflow-wrap: anywhere; }
+  @media (max-width: 62rem) { .bugs.ready, .two .wrap, .lens ul { grid-template-columns: 1fr; } .bento li, .bento li[class] { grid-column: 1 / -1 !important; } .proof { grid-template-columns: 1fr; } }
+</style>

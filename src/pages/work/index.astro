@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import { projects } from '../../data/projects';
+import { publicCode } from '../../data/profile';
+import { lenses } from '../../data/lenses';
+const groups = [
+  { heading: 'Platforms', tier: 'flagship' }, { heading: 'Tools', tier: 'tool' }, { heading: 'Earlier projects', tier: 'earlier' },
+] as const;
+const haystack = (p: (typeof projects)[number]) => [p.title, p.subtitle, p.summary, p.role, p.team, p.setting, ...p.stack, ...p.sections.map((s) => s.heading)].join(' ').toLowerCase();
+---
+<Base title="Work" description="Case studies of the platforms and automation tools Mohammed Thayeeb Shariff has built, co-developed or contributed to.">
+  <div class="wrap page-top">
+    <h1>Work</h1>
+    <p class="lead">Two platforms, four tools and three earlier projects. Each page says exactly what I did and who I worked with.</p>
+    <form class="search" role="search" data-search hidden>
+      <label for="find">Search projects and technologies</label>
+      <input class="field" id="find" type="search" name="q" autocomplete="off" />
+      <div class="chips" role="group" aria-label="Filter by type of work">
+        {lenses.map((l) => <button class="chip" type="button" data-lens={l.id} aria-pressed="false">{l.label}</button>)}
+      </div>
+      <p class="muted" role="status" data-count></p>
+    </form>
+  </div>
+  <div class="wrap list">
+    {groups.map((g) => (
+      <section data-group aria-labelledby={`g-${g.tier}`}>
+        <h2 id={`g-${g.tier}`}>{g.heading}</h2>
+        {projects.filter((p) => p.tier === g.tier).map((p) => <div data-item data-text={haystack(p)} data-lenses={p.lenses.join(' ')}><ProjectRow project={p} /></div>)}
+      </section>
+    ))}
+    <section data-group aria-labelledby="public-code">
+      <h2 id="public-code">Public code</h2>
+      <p class="muted pc">Work for Enphase is private, so there is no repository to link. These are from my own GitHub.</p>
+      {publicCode.map((c) => (
+        <div data-item data-text={`${c.title} ${c.summary} ${c.stack.join(' ')}`.toLowerCase()} data-lenses={c.stack.includes('Selenium' as never) ? 'test' : 'software'} class="code">
+          <h3><a href={c.href} rel="noopener">{c.title}</a></h3><p>{c.summary}</p>
+        </div>
+      ))}
+    </section>
+    <p class="none" data-none hidden>No project matches. Clear the search, or try a technology such as “Python” or “Playwright”.</p>
+  </div>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-search]');
+  if (form) {
+    const input = form.querySelector('input')!, chips = [...form.querySelectorAll<HTMLButtonElement>('[data-lens]')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-item]')], groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') ?? '';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.lens === params.get('type'))));
+    const run = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const lens = chips.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset.lens;
+      let n = 0;
+      for (const el of items) {
+        const ok = words.every((w) => el.dataset.text!.includes(w)) && (!lens || el.dataset.lenses!.split(' ').includes(lens));
+        el.hidden = !ok; if (ok) n++;
+      }
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-item]:not([hidden])')));
+      document.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+      form.querySelector('[data-count]')!.textContent = words.length || lens ? `${n} of ${items.length} projects` : '';
+      const next = new URLSearchParams();
+      if (input.value) next.set('q', input.value); if (lens) next.set('type', lens);
+      history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}${location.hash}`);
+    };
+    form.hidden = false;
+    form.addEventListener('submit', (e) => e.preventDefault());
+    input.addEventListener('input', run);
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const on = c.getAttribute('aria-pressed') !== 'true';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c && on))); run();
+    }));
+    run();
+  }
+</script>
+<style>
+  .search { margin-top: 2.25rem; max-width: 44rem; } .search label { display: block; font-weight: 560; margin: 0 0 .5rem 1.4rem; }
+  .search .chips { margin-top: .9rem; } .search [role=status] { min-height: 1.7rem; margin-top: .75rem; }
+  .list { padding-bottom: 6rem; } section { margin-top: 3rem; } h2 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); margin-bottom: 1.25rem; }
+  .pc { margin-bottom: 1rem; } .code { padding: 1.4rem 0; border-top: 1px solid var(--line); } .code p { margin-top: .3rem; }
+  .none { padding: 2rem 0; font-size: 1.25rem; }
+</style>

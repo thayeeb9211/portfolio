@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Blocks from '../../components/Blocks.astro';
+import ToolArt from '../../components/ToolArt.astro';
+import { projects } from '../../data/projects';
+import type { Project } from '../../data/types';
+// EnSmart T3X has its own showcase in ensmart-t3x.astro.
+export const getStaticPaths = () => projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, next: projects[(i + 1) % projects.length]! } })).filter((p) => p.params.slug !== 'ensmart-t3x');
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+const long = p.sections.length > 5;
+---
+<Base title={p.title} description={p.summary}>
+  <article>
+    <header class="wrap page-top">
+      <p class="back"><a href="/work/">All work</a></p>
+      <div class:list={['head', { art: p.tier === 'tool' }]}>
+        <div><h1>{p.title}</h1><p class="sub">{p.subtitle}</p><p class="lead">{p.summary}</p></div>
+        {p.tier === 'tool' && <div class="pic"><ToolArt slug={p.slug} /></div>}
+      </div>
+      <dl class="meta glass">
+        <div><dt>My role</dt><dd>{p.role}</dd></div>
+        <div><dt>Team</dt><dd>{p.team}</dd></div>
+        {p.period && <div><dt>When</dt><dd>{p.period}</dd></div>}
+        <div><dt>Where</dt><dd>{p.setting}</dd></div>
+        <div class="full"><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
+      </dl>
+      {p.facts && <ul role="list" class="facts">{p.facts.map((f) => <li><strong>{f.value}</strong> {f.label}</li>)}</ul>}
+      {p.internal && <p class="private">This is a private Enphase tool. Descriptions and diagrams are simplified, and there is no public code or demo.</p>}
+    </header>
+    <div class:list={['wrap', 'body', { long }]}>
+      {long && <nav aria-label="On this page"><h2>On this page</h2><ul role="list">{p.sections.map((s) => <li><a href={`#${s.id}`}>{s.heading}</a></li>)}</ul></nav>}
+      <div class="sections">{p.sections.map((s) => <section id={s.id} aria-labelledby={`${s.id}-h`}><h2 id={`${s.id}-h`}>{s.heading}</h2><Blocks blocks={s.blocks} /></section>)}</div>
+    </div>
+  </article>
+  <div class="next"><div class="wrap"><p class="muted">Next project</p><a href={`/work/${next.slug}/`}>{next.title}</a><p class="muted">{next.subtitle}</p></div></div>
+</Base>
+<style>
+  .back { margin-bottom: 1.75rem; } .head.art { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem 4rem; align-items: center; } .pic { min-height: 13rem; display: grid; align-items: center; }
+  .sub { margin-top: .9rem; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); letter-spacing: -.02em; line-height: 1.2; color: var(--muted); }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin-top: 2.75rem; padding: 1.75rem; }
+  .meta dt { color: var(--muted); font-size: .9688rem; } .meta dd { font-weight: 560; } .meta .full { grid-column: 1 / -1; }
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3.5rem; margin-top: 2.5rem; } .facts li { display: flex; align-items: baseline; gap: .7rem; } .facts strong { font-size: clamp(2.2rem, 1.6rem + 1.8vw, 3.25rem); font-weight: 580; letter-spacing: -.045em; line-height: 1; }
+  .private { margin-top: 2rem; color: var(--muted); max-width: 44rem; }
+  .body { padding-block: 2rem 6rem; } .long { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 4.5rem; }
+  nav { position: sticky; top: 7rem; align-self: start; } nav h2 { font-size: 1.0625rem; letter-spacing: -.01em; margin-bottom: .6rem; }
+  nav a { display: block; padding: .35rem 0; color: var(--muted); text-decoration: none; line-height: 1.35; } nav a:hover { color: var(--text); text-decoration: underline; }
+  section + section { margin-top: 4.5rem; } section > h2 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); margin-bottom: 1.4rem; }
+  .next { background: var(--paper); padding-block: 3.5rem; border-radius: 40px 40px 0 0; } .next a { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); letter-spacing: -.04em; font-weight: 570; line-height: 1.15; }
+  @media (max-width: 62rem) { .long, .head.art { grid-template-columns: minmax(0, 1fr); gap: 2rem; } nav { position: static; padding: 1.25rem 1.5rem; background: var(--paper); border-radius: 22px; } nav ul { columns: 2; } }
+  @media (max-width: 34rem) { nav ul { columns: 1; } }
+</style>

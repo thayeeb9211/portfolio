@@ -1,0 +1,167 @@
+---
+import Base from '../../layouts/Base.astro';
+import Blocks from '../../components/Blocks.astro';
+import Film from '../../components/Film.astro';
+import HighlightArt from '../../components/HighlightArt.astro';
+import { bySlug } from '../../data/projects';
+import { highlights, requests, showcase } from '../../data/t3x';
+import type { Block } from '../../data/types';
+const p = bySlug('ensmart-t3x')!, next = bySlug('ensmart-hub')!;
+const sec = (id: string) => p.sections.find((s) => s.id === id)!;
+const texts = (id: string) => sec(id).blocks.flatMap((b) => (b.type === 'text' ? b.paragraphs : []));
+const only = (id: string, type: Block['type']) => sec(id).blocks.filter((b) => b.type === type);
+const flow = only('workflow', 'flow').flatMap((b) => (b.type === 'flow' ? b.steps : []));
+---
+<Base title={`${p.title}: ${p.subtitle}`} description={showcase.subtitle} night>
+  <article>
+    <header class="top">
+      <img src="/media/t3x-fleet.webp" width="1920" height="1080" alt="" fetchpriority="high" />
+      <div class="wrap">
+        <h1 class="wide">{showcase.title}</h1>
+        <p class="line">{showcase.line}</p>
+        <p class="lead">{showcase.subtitle}</p>
+        <div class="actions"><a class="button primary" href="#film">Watch the film</a><a class="button plain" href="#contributions">What I built</a></div>
+      </div>
+    </header>
+
+    <div class="wrap show"><Film /></div>
+
+    <section class="wrap section" id="overview" aria-labelledby="overview-h">
+      <h2 id="overview-h">One place for the hardest cases</h2>
+      <div class="split">
+        <div class="prose big">{texts('overview').map((t) => <p>{t}</p>)}</div>
+        <dl class="meta">
+          <div><dt>My role</dt><dd>{p.role}</dd></div><div><dt>Team</dt><dd>{p.team}</dd></div><div><dt>When</dt><dd>{p.period}</dd></div><div><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
+        </dl>
+      </div>
+      <p class="private">T3X is private to Enphase. Descriptions and diagrams here are simplified, and there is no public code or demo.</p>
+    </section>
+
+    <section class="wrap section" id="problem" aria-labelledby="problem-h">
+      <h2 id="problem-h">From many windows to one</h2>
+      <div class="pair">
+        <div class="glass before"><h3>Before</h3><ul>
+          <li>Separate tools to look up a site, reach a device and write up the case</li><li>Recovery steps done by hand, one device at a time</li><li>Slow work that is easy to get wrong</li>
+        </ul></div>
+        <div class="glass after"><h3>With T3X</h3><ul>
+          <li>Diagnosis, recovery and case work in one application</li><li>The same recovery, run the same way, on one device or a fleet</li><li>An assistant that helps, but cannot change a device on its own</li><li>Releases that are checked before they reach a colleague’s machine</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section class="wrap section" aria-labelledby="features-h">
+      <h2 id="features-h">What an engineer can do with it</h2>
+      <div class="features" data-tabs>
+        <div class="names" role="tablist" aria-label="Features" aria-orientation="vertical" hidden>{highlights.map((h, i) => <button type="button" role="tab" id={`tab-${h.id}`} aria-controls={`panel-${h.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{h.name}</button>)}</div>
+        <div class="panels">{highlights.map((h) => <div class="glass feature" role="tabpanel" id={`panel-${h.id}`} aria-labelledby={`tab-${h.id}`}><HighlightArt id={h.id} /><h3>{h.name}</h3><p>{h.text}</p></div>)}</div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="workflow" aria-labelledby="workflow-h">
+      <h2 id="workflow-h">{sec('workflow').heading}</h2>
+      <ol class="way" role="list">{flow.map((s) => <li class:list={{ gate: s.gate }}><strong class="wide">{s.title}</strong><span>{s.text}</span></li>)}</ol>
+    </section>
+
+    <section class="wrap section" id="ai" aria-labelledby="ai-h">
+      <h2 id="ai-h">{sec('ai').heading}</h2>
+      <div class="split"><div class="prose big">{texts('ai').map((t) => <p>{t}</p>)}</div>
+        <ul class="routes" role="list">
+          <li class="glass"><strong>An exact command</strong><span>Handled by ordinary code. No model involved.</span></li>
+          <li class="glass"><strong>An open question</strong><span>Can go to a Microsoft Copilot Studio agent.</span></li>
+          <li class="glass"><strong>A task that needs a tool</strong><span>Uses MCP tools, including the Orbit toolkit I built. It started with nine tools, later consolidated to five.</span></li>
+          <li class="glass"><strong>A spoken request</strong><span>Transcribed on the engineer’s own machine.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="approval" aria-labelledby="approval-h">
+      <h2 id="approval-h">Ask it to do something</h2>
+      <p class="lead">Every request passes a permission check. Pick one and see how far the assistant can go alone.</p>
+      <div class="try" data-tabs>
+        <div class="chips" role="tablist" aria-label="Requests" hidden>{requests.map((r, i) => <button class="chip" type="button" role="tab" id={`tab-r${i}`} aria-controls={`panel-r${i}`} aria-selected={i === 0 ? 'true' : 'false'}>{r.ask}</button>)}</div>
+        {requests.map((r, i) => (
+          <div class:list={['glass', 'req', r.tone]} role="tabpanel" id={`panel-r${i}`} aria-labelledby={`tab-r${i}`}>
+            <p class="said">“{r.ask}”</p>
+            <ol role="list">{r.route.map((s, n) => <li style={`--i:${n}`}>{s}</li>)}</ol>
+            <div class="out"><strong>{r.outcome}</strong><p>{r.detail}</p><p class="muted">Permission level: {r.level}</p></div>
+          </div>
+        ))}
+      </div>
+      <p class="after-note">{texts('approval')[0]}</p>
+    </section>
+
+    <section class="wrap section" id="testing" aria-labelledby="testing-h">
+      <h2 id="testing-h">440+ automated tests</h2>
+      <div class="tests" role="img" aria-label="A grid of 440 small squares, one for each automated test, all green"><i></i></div>
+      <p class="muted cap">Each square is one automated test.</p>
+      <div class="prose big">{texts('testing').map((t) => <p>{t.replace('More than 440 automated tests cover the platform. ', '')}</p>)}</div>
+      <div class="release"><h3>Every release takes the same path</h3><Blocks blocks={only('testing', 'flow')} /></div>
+    </section>
+
+    <section class="wrap section" id="architecture" aria-labelledby="architecture-h">
+      <h2 id="architecture-h">{sec('architecture').heading}</h2>
+      <Blocks blocks={sec('architecture').blocks} />
+    </section>
+
+    <section class="wrap section" id="contributions" aria-labelledby="contributions-h">
+      <h2 id="contributions-h">What I built</h2>
+      <div class="split"><Blocks blocks={sec('contributions').blocks} />
+        <aside class="glass mate" id="team" aria-labelledby="team-h"><h3 id="team-h">{sec('team').heading}</h3><p>{texts('team')[0]!.replace('The section above lists only what I built; the rest of this page describes what we ship together.', 'The list here is only what I built. The rest of the page describes what we ship together.')}</p></aside>
+      </div>
+    </section>
+
+    <section class="wrap section" id="challenges" aria-labelledby="challenges-h">
+      <h2 id="challenges-h">{sec('challenges').heading}</h2>
+      <Blocks blocks={sec('challenges').blocks} />
+    </section>
+
+    <section class="wrap section" id="impact" aria-labelledby="impact-h">
+      <div class="prize glass">
+        <h2 id="impact-h">Special Recognition Award</h2>
+        <p class="lead">Enphase Energy, September 2026, for EnSmart T3X.</p>
+        <ul role="list">{p.facts!.map((f) => <li><strong class="wide">{f.value}</strong><span>{f.label}</span></li>)}</ul>
+        <p class="muted">{texts('impact')[0]}</p>
+      </div>
+    </section>
+  </article>
+  <div class="wrap next"><p class="muted">Next project</p><a href={`/work/${next.slug}/`}>{next.title}</a><p class="muted">{next.subtitle}</p></div>
+</Base>
+<script>
+  import { setupTabs } from '../../scripts/tabs';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((r) => setupTabs(r));
+</script>
+<style>
+  .top { position: relative; display: grid; align-items: end; min-height: min(100svh, 62rem); padding-block: 9rem 4rem; overflow: clip; }
+  .top img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+  .top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(4 7 26 / .25), rgb(4 7 26 / .86) 78%, #04071a); } .top .wrap { position: relative; z-index: 1; }
+  h1 { font-size: clamp(3rem, .6rem + 10.4vw, 11rem); line-height: .88; letter-spacing: -.045em; font-weight: 640; }
+  .line { margin-top: 1.4rem; font-size: clamp(1.5rem, 1rem + 2.1vw, 3rem); line-height: 1.05; letter-spacing: -.035em; color: #c6d0ff; max-width: 48rem; text-wrap: balance; } .top .lead { margin: 1.25rem 0 1.9rem; max-width: 46rem; }
+  .show { padding-top: 1.5rem; }
+  .section { padding-block: clamp(4rem, 3rem + 5vw, 8rem) 0; } .section > h2 { max-width: 56rem; }
+  .split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.5rem 5rem; margin-top: 2.5rem; align-items: start; } .big { font-size: clamp(1.1875rem, 1.05rem + .5vw, 1.4375rem); line-height: 1.5; letter-spacing: -.01em; }
+  .meta div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .9rem 0; border-top: 1px solid var(--line); } .meta dt { color: var(--muted); } .private { margin-top: 2.5rem; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.25rem; margin-top: 2.75rem; align-items: start; } .pair > div { padding: 2rem; } .pair h3 { font-size: 1.75rem; letter-spacing: -.03em; } .pair ul { display: grid; gap: .9rem; margin-top: 1.4rem; list-style: none; font-size: 1.1875rem; line-height: 1.4; }
+  .pair li { position: relative; padding-left: 2rem; } .pair li::before { content: ''; position: absolute; left: 0; top: .3em; width: 16px; height: 16px; border-radius: 5px; background: var(--fault); } .after li::before { background: var(--good); } .after { box-shadow: 0 0 90px -30px rgb(16 185 129 / .55); }
+  .features { margin-top: 2.75rem; } .features.ready { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1rem 4rem; align-items: center; }
+  .names { display: grid; } .names[hidden] { display: none !important; } .names button { padding: .8rem 0; border: 0; background: none; text-align: left; cursor: pointer; font-size: clamp(1.4rem, 1rem + 1.7vw, 2.4rem); font-weight: 560; letter-spacing: -.035em; line-height: 1.1; color: #7f8dd0; transition: color .2s; } .names button:hover { color: #c6d0ff; } .names button[aria-selected='true'] { color: #fff; }
+  .panels { display: grid; gap: 1rem; } .feature { padding: 1.75rem 2rem 2.25rem; } .feature h3 { margin-top: .75rem; font-size: 1.75rem; letter-spacing: -.03em; } .feature p { margin-top: .5rem; max-width: 34rem; font-size: 1.1875rem; line-height: 1.45; color: #d5dcff; }
+  .way { position: relative; margin-top: 3rem; } .way li { position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: .5rem 3rem; align-items: center; padding: clamp(1.1rem, 2.4vw, 2rem) 0 clamp(1.1rem, 2.4vw, 2rem) clamp(2.5rem, 6vw, 5.5rem); }
+  .way strong { font-size: clamp(2.25rem, 1rem + 5.4vw, 6rem); font-weight: 620; line-height: .95; color: #fff; } .way span { font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); line-height: 1.4; color: #c6d0ff; }
+  .way li::before { content: ''; position: absolute; left: 0; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 10px; background: var(--cobalt); z-index: 1; } .way .gate::before { background: var(--wait); box-shadow: 0 0 0 10px rgb(255 178 26 / .22), 0 0 60px 10px rgb(255 178 26 / .5); } .way .gate strong { color: var(--wait); }
+  .way li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 50%; height: 100%; width: 4px; background: var(--line); } .way .gate ~ li::before { background: var(--good); }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .way strong { animation: lightup linear both; animation-timeline: view(); animation-range: cover 18% cover 42%; } @keyframes lightup { from { color: #5e6cb4; } } } }
+  .routes { display: grid; gap: .75rem; } .routes li { padding: 1.25rem 1.5rem; border-radius: 22px; } .routes strong { display: block; font-weight: 600; font-size: 1.1875rem; letter-spacing: -.015em; } .routes span { color: var(--muted); }
+  .section > .lead { margin-top: 1.4rem; color: var(--muted); } .try { margin-top: 2rem; display: grid; gap: 1rem; } .try .chips[hidden] { display: none !important; }
+  .req { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 2rem 3rem; align-items: center; padding: clamp(1.5rem, 3vw, 2.75rem); } .said { font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); letter-spacing: -.03em; line-height: 1.1; font-weight: 550; text-wrap: balance; }
+  .req ol { display: grid; gap: .55rem; } .req ol li { padding: .75rem 1.2rem; border: 1px solid var(--line); border-radius: 99px; background: #0a1033; animation: step .45s calc(var(--i) * .22s) backwards; } @keyframes step { from { opacity: 0; transform: translateX(-20px); } }
+  .out strong { display: flex; align-items: center; gap: .7rem; font-size: 1.375rem; letter-spacing: -.02em; line-height: 1.2; } .out strong::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 7px; background: var(--good); } .wait .out strong::before { background: var(--wait); } .stop .out strong::before { background: var(--fault); } .out p { margin-top: .6rem; }
+  .after-note { margin-top: 1.75rem; max-width: 44rem; }
+  .tests { --sq: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='1' y='1' width='8' height='8' rx='2.400' fill='%23182253'/%3E%3C/svg%3E"); aspect-ratio: 44 / 10; margin-top: 2.75rem; background: var(--sq) 0 0 / calc(100% / 44) 10%; }
+  .tests i { display: block; height: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='1' y='1' width='8' height='8' rx='2.400' fill='%2310b981'/%3E%3C/svg%3E") 0 0 / calc(100% / 44) 10%; }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .tests i { animation: pass steps(44) both; animation-timeline: view(); animation-range: entry 40% cover 62%; } @keyframes pass { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } } }
+  .cap { margin: .9rem 0 2.25rem; } .release { margin-top: 3.5rem; } .release h3 { font-size: 1.75rem; letter-spacing: -.03em; margin-bottom: 2.25rem; }
+  #architecture h2, #challenges h2 { margin-bottom: 2.25rem; } .mate { padding: 2rem; } .mate h3 { font-size: 1.75rem; letter-spacing: -.03em; margin-bottom: .8rem; } #contributions :global(.plain) { font-size: 1.1875rem; line-height: 1.5; } #contributions :global(.plain li::marker) { color: var(--wait); }
+  .prize { padding: clamp(1.75rem, 5vw, 4.5rem); background: radial-gradient(60rem 26rem at 85% 0, rgb(255 178 26 / .3), transparent 70%), rgb(26 36 88 / .5); } .prize h2 { max-width: 40rem; } .prize .lead { margin-top: 1rem; } .prize ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 3rem 0; } .prize strong { display: block; font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.75rem); line-height: 1; } .prize span { display: block; margin-top: .6rem; color: #d5dcff; } .prize > .muted { max-width: 46rem; color: #c6d0ff; }
+  .next { padding-block: clamp(5rem, 9vw, 8rem); } .next a { font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem); letter-spacing: -.045em; font-weight: 570; line-height: 1.1; }
+  @media (max-width: 62rem) { .split, .pair, .features.ready, .req, .prize ul { grid-template-columns: minmax(0, 1fr); } .names { grid-template-columns: 1fr 1fr; gap: 0 1rem; margin-bottom: .5rem; } .names button { font-size: 1.1875rem; letter-spacing: -.02em; } .way li { grid-template-columns: 1fr; } .tests, .tests i { background-size: calc(100% / 22) 5%; } .tests { aspect-ratio: 22 / 20; } }
+</style>

@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+interface Props { title?: string; description?: string; noindex?: boolean; night?: boolean }
+const { title, description = `${profile.pitch} ${profile.name}, ${profile.location}.`, noindex = false, night = false } = Astro.props;
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name} | AI automation, software and test engineering`;
+const url = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const image = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
+const nav = [ ['Work', '/work/'], ['EnSmart T3X', '/work/ensmart-t3x/'], ['Journey', '/journey/'], ['Skills', '/skills/'], ['Ask', '/ask/'] ] as const;
+const here = Astro.url.pathname;
+const current = (href: string) => (here === href ? 'page' : href === '/work/' && here.startsWith(href) && here !== '/work/ensmart-t3x/' ? 'true' : undefined);
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: profile.name, jobTitle: profile.currentTitle,
+  worksFor: { '@type': 'Organization', name: profile.employer }, alumniOf: profile.education.school,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+  url: Astro.site?.href, sameAs: [profile.linkedin, profile.github, profile.github2],
+  knowsAbout: ['AI automation', 'Python', 'FastAPI', 'Test automation', 'Playwright', 'pytest', 'Model Context Protocol'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : url && <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {url && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={profile.headline.join(' ')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={night ? '#04071a' : '#e1e5ec'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <script is:inline src="/js.js"></script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body class:list={{ night }}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="bar glass">
+        <a class="name" href="/"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 27V11a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6v16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="11.500" y="16.500" width="9" height="9" rx="2.200" fill="#10b981"/></svg>Thayeeb Shariff</a>
+        <nav aria-label="Main">
+          <ul role="list">{nav.map(([label, href]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}</ul>
+        </nav>
+        <a class="cv" href={profile.cv} download>View resume</a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <nav aria-label="Main, small screen"><ul role="list" class="glass">{nav.map(([label, href]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}<li><a href={profile.cv} download>View resume</a></li></ul></nav>
+        </details>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <p>{profile.name}, {profile.location}</p>
+        <ul role="list">
+          <li><a href={`mailto:${profile.email}`}>Email</a></li>
+          <li><a href={profile.linkedin} rel="me noopener">LinkedIn</a></li>
+          <li><a href={profile.github} rel="me noopener">GitHub</a></li>
+        </ul>
+        <p class="note">Internal Enphase tools are described at a high level, without code, customer data or system details. Pictures and films of them are illustrations. This is a personal site and does not speak for Enphase Energy.</p>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.menu');
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
+      document.addEventListener('click', (e) => { if (menu?.open && !menu.contains(e.target as Node)) menu.open = false; });
+    </script>
+  </body>
+</html>
+<style>
+  .nav { position: fixed; inset: 1rem 0 auto; z-index: 40; pointer-events: none; }
+  /* nav-solid: a little more solid than other glass, so it stays readable over the dark T3X section. */
+  :global(body:not(.night)) .bar { background: rgb(248 250 253 / .84); }
+  .bar { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(100% - 2rem, 80rem); margin-inline: auto; min-height: 4rem; padding: .4rem .5rem .4rem 1.4rem; border-radius: 99px; }
+  .name { display: flex; align-items: center; gap: .6rem; color: var(--text); font-weight: 600; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; min-height: 2.75rem; }
+  .bar > nav ul { display: flex; gap: .15rem; }
+  nav a { display: block; padding: .5rem 1rem; border-radius: 99px; color: var(--text); text-decoration: none; white-space: nowrap; }
+  nav a:hover { background: rgb(255 255 255 / .7); } nav a[aria-current] { font-weight: 640; }
+  :global(.night) nav a:hover { background: rgb(134 156 255 / .18); }
+  .cv { display: flex; align-items: center; min-height: 3.1rem; padding: 0 1.4rem; border-radius: 99px; background: #0b1437; color: #fff; font-weight: 560; text-decoration: none; white-space: nowrap; }
+  .cv:hover { background: #2447f0; } :global(.night) .cv { background: #fff; color: #0b1437; }
+  .menu { display: none; position: relative; }
+  .menu summary { display: flex; align-items: center; min-height: 3.1rem; padding: 0 1.4rem; border-radius: 99px; background: #0b1437; color: #fff; font-weight: 560; cursor: pointer; list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; } :global(.night) .menu summary { background: #fff; color: #0b1437; }
+  .menu ul { position: absolute; right: 0; top: calc(100% + .6rem); width: 15rem; padding: .6rem; background: var(--paper); } .menu a { padding: .7rem 1rem; }
+  @media (max-width: 62rem) { .bar > nav, .bar > .cv { display: none; } .menu { display: block; } }
+  .site-footer { background: var(--paper); }
+  .foot { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; padding-block: 3rem; }
+  .foot ul { display: flex; gap: 1.5rem; } .foot a { display: inline-block; padding-block: .25rem; }
+  .note { grid-column: 1 / -1; max-width: 46rem; color: var(--muted); font-size: .9688rem; }
+  @media (max-width: 40rem) { .foot { grid-template-columns: 1fr; } }
+</style>

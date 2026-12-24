@@ -1,0 +1,73 @@
+@font-face { font-family: Archivo; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); }
+
+/* A bright studio. Colour is kept for meaning: red is a fault, amber waits for a person, green is recovered. Cobalt is the machine. */
+:root {
+  --wall: #e1e5ec; --paper: #eff2f7; --white: #fff; --ink: #0b1437; --muted: #49526f; --line: #c9d0dd; --line-strong: #8791ab;
+  --cobalt: #2447f0; --fault: #ff5135; --wait: #ffb21a; --good: #10b981; --good-text: #08704e; --fault-text: #b72c12;
+  --glass: rgb(255 255 255 / .62); --glass-edge: rgb(255 255 255 / .85); --lift: 0 28px 60px -28px rgb(20 34 90 / .32), 0 2px 6px rgb(20 34 90 / .05);
+  --text: var(--ink); --link: #1c3bd6; --focus: #1c3bd6; --radius: 28px;
+  color-scheme: light;
+}
+/* EnSmart T3X happens at night, lit only by the devices. */
+.night {
+  --night: #04071a; --wall: #04071a; --paper: #0a1033; --ink: #f3f5ff; --muted: #aeb9ea; --line: #26316b; --line-strong: #6474c2; --cobalt: #4c70ff;
+  --good-text: #3fe0a8; --fault-text: #ff8d78; --glass: rgb(26 36 88 / .5); --glass-edge: rgb(134 156 255 / .24); --lift: 0 40px 90px -40px #000;
+  --text: var(--ink); --link: #b9c6ff; --focus: #ffd27a;
+  color-scheme: dark; color: var(--text); background: var(--night);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; background: var(--wall); }
+body { margin: 0; background: var(--wall); color: var(--text); font-family: Archivo, system-ui, sans-serif; font-size: 1.0938rem; line-height: 1.6; overflow-wrap: break-word; }
+h1, h2, h3 { margin: 0; font-weight: 560; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 1.4rem + 5vw, 5.5rem); }
+h2 { font-size: clamp(2.1rem, 1.35rem + 2.9vw, 4rem); }
+h3 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -.018em; font-weight: 580; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }
+img, video { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
+::selection { background: var(--wait); color: #0b1437; }
+
+.wrap { width: min(100% - 2.5rem, 80rem); margin-inline: auto; }
+.section { padding-block: clamp(4.5rem, 3rem + 6vw, 9rem); }
+.lead { font-size: clamp(1.1875rem, 1.05rem + .55vw, 1.5rem); line-height: 1.45; letter-spacing: -.012em; max-width: 42rem; }
+.prose > * + * { margin-top: 1.1rem; } .prose { max-width: 42rem; }
+.muted { color: var(--muted); }
+.wide { font-stretch: 122%; letter-spacing: -.03em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 1rem; top: -5rem; z-index: 50; background: #0b1437; color: #fff; padding: .7rem 1.1rem; border-radius: 99px; }
+.skip:focus { top: 1rem; }
+
+.glass { background: var(--glass); border: 1px solid var(--glass-edge); border-radius: var(--radius); box-shadow: var(--lift); backdrop-filter: blur(22px) saturate(1.5); }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .6rem 1.6rem; border: 1px solid transparent; border-radius: 99px; background: var(--white); color: #0b1437; font-weight: 560; letter-spacing: -.01em; text-decoration: none; cursor: pointer; box-shadow: 0 1px 3px rgb(20 34 90 / .14); transition: transform .2s, box-shadow .2s, background .2s; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgb(20 34 90 / .35); }
+.button:active { transform: none; }
+.button.primary { background: #0b1437; color: #fff; }
+.button.primary:hover { background: var(--cobalt); }
+.button.plain { background: none; box-shadow: none; color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; padding-inline: .75rem; }
+.night .button.primary { background: #fff; color: #0b1437; } .night .button.primary:hover { background: var(--wait); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { min-height: 2.75rem; padding: .4rem 1.15rem; border: 1px solid var(--line-strong); border-radius: 99px; background: transparent; cursor: pointer; text-align: left; transition: background .2s; }
+.chip:hover { background: var(--glass); }
+.chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: var(--wall); font-weight: 560; }
+.field { flex: 1; min-width: 0; width: 100%; min-height: 3.25rem; padding: .6rem 1.4rem; background: var(--white); border: 1px solid var(--line-strong); border-radius: 99px; color: #0b1437; }
+
+.page-top { padding-block: clamp(8rem, 6rem + 6vw, 12rem) 2.5rem; }
+.page-top .lead { margin-top: 1.5rem; }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print { .nav, .site-footer, canvas { display: none; } }

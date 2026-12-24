@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import CareerArray from '../components/CareerArray.astro';
+import { roles } from '../data/career';
+import { awards, certifications, profile } from '../data/profile';
+---
+<Base title="Journey" description="From customer support to Tier 3 in 11 months, then into automation, software and test engineering at Enphase Energy.">
+  <div class="wrap page-top">
+    <h1>Support was where I learned what to build</h1>
+    <p class="lead">I moved from first-line support to Tier 3 in 11 months. My title today is {profile.currentTitle}; automation, software and test work are a growing part of that role.</p>
+  </div>
+  <CareerArray />
+  <section class="wrap" aria-labelledby="roles">
+    <h2 id="roles">Roles</h2>
+    {roles.map((r) => (
+      <article class="role">
+        <div><h3>{r.title}</h3><p>{r.org}</p><p class="muted">{r.period}</p></div>
+        <div><p class="say">{r.lead}</p><ul>{r.points.map((p) => <li>{p}</li>)}</ul></div>
+      </article>
+    ))}
+  </section>
+  <section class="wrap cols" aria-label="Awards, certifications and education">
+    <div id="awards"><h2>Awards</h2><ul role="list">{awards.map((a) => <li><strong>{a.title}</strong><span>{a.detail}, {a.date}</span></li>)}</ul></div>
+    <div>
+      <div id="certifications"><h2>Certifications</h2><ul role="list">{certifications.map((c) => <li><strong>{c.title}</strong><span>{c.by}</span></li>)}</ul></div>
+      <div id="education" class="edu"><h2>Education</h2><p><strong>{profile.education.degree}</strong></p><p>{profile.education.school}, {profile.education.date}</p><p>{profile.education.grade}. {profile.education.note}</p></div>
+    </div>
+  </section>
+</Base>
+<style>
+  h1 { max-width: 62rem; } section { padding-top: 6rem; } section:last-of-type { padding-bottom: 6rem; } h2 { font-size: clamp(1.9rem, 1.4rem + 1.7vw, 3rem); margin-bottom: 1.5rem; }
+  .role { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem 3rem; padding: 2rem; margin-top: .75rem; background: var(--paper); border-radius: var(--radius); } .role h3 { margin-bottom: .4rem; }
+  .say { font-size: 1.25rem; line-height: 1.45; letter-spacing: -.012em; margin-bottom: 1rem; } .role ul { padding-left: 1.1rem; max-width: 44rem; } .role li + li { margin-top: .5rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem; } .cols li { padding: .95rem 0; border-top: 1px solid var(--line); } .cols li span { display: block; color: var(--muted); }
+  .edu { margin-top: 3.5rem; } .edu p + p { margin-top: .3rem; }
+  @media (max-width: 47rem) { .role, .cols { grid-template-columns: 1fr; } .role { padding: 1.5rem; } }
+</style>
